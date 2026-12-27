@@ -119,7 +119,11 @@ python analysis/test_public_core.py
 ```
 
 The fetch command downloads pinned public releases and verifies the MT-Bench
-judgment checksum. To rebuild every analysis output, follow
+judgment checksum. The smoke test checks presence and nonzero file size for
+the 109 expected source files, then checks shipped headline numeric outputs;
+it does not parse the raw corpora or rerun the analyses. Run the offline
+validation regression tests with `python analysis/test_public_core_inputs.py`.
+To rebuild every analysis output, follow
 [artifact/README.md](artifact/README.md). The released analyses use existing
 model outputs and do not require a GPU.
 
