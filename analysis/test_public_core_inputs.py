@@ -49,6 +49,27 @@ class PublicInputTests(unittest.TestCase):
                     core.require_inputs(self.analysis)
                 target.write_bytes(b"restored")
 
+    def test_every_expected_slot_is_individually_required(self):
+        # Every fixed roster slot must independently reject all three bad states.
+        # This exercises the real presence gate, not corpus contents.
+        self.seed_files()
+        for target in core.expected_input_files(self.analysis):
+            for state in ("missing", "empty", "directory"):
+                with self.subTest(path=target.name, state=state):
+                    target.unlink()
+                    if state == "empty":
+                        target.write_bytes(b"")
+                    elif state == "directory":
+                        target.mkdir()
+                    with self.assertRaises(AssertionError):
+                        core.require_inputs(self.analysis)
+                    if state == "directory":
+                        target.rmdir()
+                    elif state == "empty":
+                        target.unlink()
+                    target.write_bytes(b"synthetic presence-only fixture")
+        core.require_inputs(self.analysis)
+
     def test_empty_or_directory_in_place_of_file_fails(self):
         self.seed_files()
         target = self.analysis / "mtbench" / "gpt4_pair.jsonl"
